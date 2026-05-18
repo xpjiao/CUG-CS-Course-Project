@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}用户账号管理{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="section-eyebrow">用户账号管理</p>
+    <h2>用户新增与删除</h2>
+  </div>
+</section>
+
+<section class="content-grid two-col wide-left">
+  <article class="panel-card">
+    <div class="panel-title-row">
+      <div>
+        <p class="section-eyebrow">注册用户列表</p>
+        <h3>现有用户</h3>
+      </div>
+      <span class="badge">{{ users|length }} 位用户</span>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>账户号</th>
+          <th>CLIENT_ID</th>
+          <th>默认收款</th>
+          <th>余额</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user['username'] }}</td>
+            <td>{{ user['client_id'] }}</td>
+            <td>{{ user['default_to'] or '-' }}</td>
+            <td>¥ {{ '%.2f'|format(user['balance']) }}</td>
+            <td>
+              <form method="post" action="{{ url_for('users_delete', account_id=user['username']) }}" onsubmit="return confirm('确认删除该用户？已有交易记录的账户会被拒绝删除。');">
+                <button type="submit" class="danger-btn">删除用户</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </article>
+
+  <article class="panel-card">
+    <p class="section-eyebrow">立即开户</p>
+    <h3>新增银行用户</h3>
+    <form method="post" action="{{ url_for('users_create') }}" class="form-card compact">
+      <label>账户号
+        <input name="account_id" placeholder="ACC_E001" required>
+      </label>
+      <label>登录密码
+        <input name="password" type="password" placeholder="请输入密码" required>
+      </label>
+      <label>默认收款账户
+        <select name="default_to">
+          <option value="">留空</option>
+          {% for account_id in account_ids %}
+            <option value="{{ account_id }}">{{ account_id }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>账户 owner
+        <input name="owner" placeholder="默认等于账户号">
+      </label>
+      <label>初始余额
+        <input name="initial_balance" type="number" step="0.01" value="0.00">
+      </label>
+      <button type="submit" class="primary-btn">创建用户并自动签发密钥</button>
+      <p class="muted">提交后会同步写入数据库、kc_map、客户端私钥、公钥和 system.cfg 节点配置。</p>
+    </form>
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>子框架演示</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #f0f4ff;
+            padding: 30px 40px;
+        }
+
+        h2 {
+            color: #1a4fa0;
+        }
+
+        a {
+            font-size: 16px;
+            color: #1a4fa0;
+            text-decoration: underline;
+        }
+
+        iframe {
+            display: block;
+            margin-top: 20px;
+            border: 1px solid #aac0e8;
+            border-radius: 8px;
+            width: 700px;
+            height: 500px;
+        }
+    </style>
+</head>
+<body>
+    <h2>子框架演示页面</h2>
+
+    <!-- 点击此链接后，reg.html 将在下方 iframe 中加载 -->
+    <a href="reg.html" target="content_frame">打开班级成员注册页面</a>
+
+    <iframe name="content_frame" src="" title="内容框架"></iframe>
+</body>
+</html>

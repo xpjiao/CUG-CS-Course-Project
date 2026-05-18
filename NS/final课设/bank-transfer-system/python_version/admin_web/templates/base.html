@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}银行系统管理员后台{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+  <header class="security-bar">
+    {% for item in security_items %}
+      <span class="security-pill"><span class="dot"></span>{{ item }}</span>
+    {% endfor %}
+  </header>
+
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <p class="brand-eyebrow">Admin Console</p>
+        <h1>银行系统管理员后台</h1>
+        <p>课程设计原型 / 深蓝金融风</p>
+      </div>
+
+      <nav class="nav-list">
+        {% for label, endpoint in nav_items %}
+          <a class="nav-item {% if current_section == endpoint.replace('_view', '') %}active{% endif %}" href="{{ url_for(endpoint) }}">{{ label }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="sidebar-footer">
+        {% if admin_logged_in %}
+          <p>当前管理员：{{ admin_user }}</p>
+          <form method="post" action="{{ url_for('logout') }}">
+            <button type="submit" class="ghost-btn full-width">退出后台</button>
+          </form>
+        {% else %}
+          <p>尚未登录管理员后台</p>
+        {% endif %}
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+              <div class="flash-item {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

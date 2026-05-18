@@ -1,0 +1,11 @@
+Kerberos Bank System demo login accounts
+
+Format: account / password / client_id / default target
+
+ACC_A001 / a001123 / CLIENT_A / ACC_B001
+ACC_B001 / b001123 / CLIENT_B / ACC_C001
+ACC_C001 / c001123 / CLIENT_C / ACC_D001
+ACC_D001 / d001123 / CLIENT_D / ACC_A001
+
+Source of truth used by the program:
+keys/user_auth.csv

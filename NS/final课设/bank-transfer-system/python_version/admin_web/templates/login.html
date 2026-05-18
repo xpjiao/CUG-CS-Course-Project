@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}管理员登录{% endblock %}
+{% block content %}
+<section class="hero-card narrow">
+  <div>
+    <p class="section-eyebrow">管理员登录</p>
+    <h2>进入网络安全课程设计后台</h2>
+    <p class="muted">原型默认管理员账号为 admin，密码为 admin123。可通过环境变量 BANK_ADMIN_USER / BANK_ADMIN_PASS 覆盖。</p>
+  </div>
+
+  <form method="post" class="form-card">
+    <label>管理员账号
+      <input name="username" placeholder="admin" required>
+    </label>
+    <label>管理员密码
+      <input name="password" type="password" placeholder="请输入密码" required>
+    </label>
+    <button type="submit" class="primary-btn">登录后台</button>
+  </form>
+</section>
+{% endblock %}

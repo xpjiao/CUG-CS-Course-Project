@@ -1,3 +1,17 @@
+# ===== 银行系统安全文件（绝对不能上传）=====
+# DES/RSA 密钥文件
+*.key
+skroot.pem
+# 客户端密钥映射（含所有用户DES密钥）
+kc_map.json
+# 数据库文件（含账户余额等真实数据）
+*.db
+# 客户端证书私钥目录
+keys/clients/
+# 系统日志
+logs/
+# ===== 银行系统安全文件 END =====
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -205,3 +219,56 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+# --- Python 相关 (Ai 课程) ---
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# --- C/C++ 相关 (Visual C++, 操作系统, 算法) ---
+*.obj
+*.exe
+*.o
+*.pdb
+*.ilk
+*.log
+Debug/
+Release/
+ipch/
+.vs/
+*.sln.gui
+
+# --- 嵌入式相关 (STM32, Keil) ---
+Listings/
+Objects/
+*.build_log.htm
+*.dep
+*.lnp
+*.axf
+*.htm
+*.htm
+*.sct
+*.lst
+
+# --- 文档与个人隐私 ---
+# 排除包含学号姓名的特定文档 (根据你之前的图片)
+*焦熙鹏*.docx
+*191231-2*.docx
+# 排除 Word 临时产生的锁定文件
+~$*.docx
+
+# --- 操作系统垃圾 ---
+Thumbs.db
+.DS_Store
+
+#---部分文件夹---
+Ai/show3457/
+BigData/
+Cursor/
+IDAPro/
+visual C＋+/
+编译原理/
+QT/
+
+
+database/WinXP32-Oracle11g-MySQL-VC6-Navicat-Eclipse (1)/

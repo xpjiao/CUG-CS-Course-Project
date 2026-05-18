@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}系统总览{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="section-eyebrow">系统总览看板</p>
+    <h2>管理员总览</h2>
+  </div>
+</section>
+
+<section class="metric-grid">
+  <article class="metric-card"><span>注册用户总数</span><strong>{{ overview.registered_users }}</strong></article>
+  <article class="metric-card"><span>待审核开户数</span><strong>{{ overview.pending_apps }}</strong></article>
+  <article class="metric-card"><span>今日交易笔数</span><strong>{{ overview.today_txn_count }}</strong></article>
+  <article class="metric-card"><span>风险账号数量</span><strong>{{ overview.risk_accounts }}</strong></article>
+</section>
+
+<section class="content-grid two-col">
+  <article class="panel-card">
+    <p class="section-eyebrow">原型说明</p>
+    <h3>管理员端职责</h3>
+    <ul class="plain-list">
+      <li>统一发起新增用户、删除用户、开户审核操作</li>
+      <li>调用自动开户逻辑，完成 Kc / RSA 私钥 / 公钥 / 节点配置落地</li>
+      <li>集中查看交易审计、风险监控与系统日志</li>
+    </ul>
+  </article>
+
+  <article class="panel-card">
+    <p class="section-eyebrow">风控快照</p>
+    <h3>今日风险账号预警</h3>
+    {% if overview.risk_rows %}
+      <div class="mini-table">
+        {% for row in overview.risk_rows %}
+          <div class="mini-row">
+            <span>{{ row['account_id'] }}</span>
+            <span>最大单笔 {{ '%.2f'|format(row['max_amount'] or 0) }}</span>
+            <span>{{ row['txn_count'] }} 笔</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">当前无明显风险账号。</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

@@ -1,0 +1,79 @@
+# 编译产物
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.dll
+
+# ===== C++ 版本 (cpp_version/) =====
+
+# 密钥文件 (生产环境不提交; 课设测试密钥通过下方例外允许入库)
+cpp_version/keys/*.pem
+cpp_version/keys/*.key
+
+# 课设演示测试密钥 — 允许提交 (仅测试用途, 非生产密钥)
+!cpp_version/keys/skroot.pem
+!cpp_version/keys/pkroot.pem
+!cpp_version/keys/skc.pem
+!cpp_version/keys/ktgs.key
+!cpp_version/keys/kv.key
+
+# 运行日志
+cpp_version/logs/*.log
+cpp_version/logs/audit.log
+cpp_version/logs/security_events.log
+
+# 运行时数据
+cpp_version/keys/accounts.json
+cpp_version/keys/idempotency.json
+cpp_version/keys/txn_journal.json
+
+# SQLite 第三方库（体积过大）
+cpp_version/db/sqlite3.c
+cpp_version/db/sqlite3.h
+
+# SQLite 运行时数据库
+cpp_version/db/*.db
+cpp_version/db/*.db-shm
+cpp_version/db/*.db-wal
+
+# Qt GUI 生成文件
+cpp_version/ui_qt/moc_*.cpp
+cpp_version/ui_qt/*.moc
+
+# 编译目录
+build/
+build_mingw/
+cpp_version/build/
+cpp_version/build_mingw/
+.vs/
+Debug/
+Release/
+x64/
+
+# 保留占位文件
+!cpp_version/logs/.gitkeep
+!cpp_version/ui/.gitkeep
+
+# ===== Python 版本 (python_version/) =====
+python_version/__pycache__/
+python_version/**/__pycache__/
+python_version/*.pyc
+python_version/**/*.pyc
+python_version/db/*.db
+python_version/db/*.db-shm
+python_version/db/*.db-wal
+python_version/logs/*.log
+python_version/logs/*.jsonl
+python_version/keys/*.pem
+python_version/keys/*.key
+python_version/keys/clients/
+python_version/keys/certs/
+!python_version/keys/skroot.pem
+!python_version/keys/pkroot.pem
+!python_version/keys/skc.pem
+!python_version/keys/ktgs.key
+!python_version/keys/kv.key

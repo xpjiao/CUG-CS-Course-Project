@@ -1,0 +1,234 @@
+/* style.qss — Kerberos Bank System Qt 主题（工行风格） */
+
+/* ---- 全局 ---- */
+QWidget {
+    font-family: "Microsoft YaHei UI", "微软雅黑", sans-serif;
+    font-size: 13px;
+    background-color: #F5F7FA;
+    color: #2C3E50;
+}
+
+/* ---- 主窗口 ---- */
+QMainWindow {
+    background-color: #F5F7FA;
+}
+
+/* ---- 侧边导航栏 ---- */
+#navBar {
+    background-color: #1A2740;
+    min-width: 160px;
+    max-width: 160px;
+}
+#navBar QPushButton {
+    color: #B0BEC5;
+    background: transparent;
+    border: none;
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 14px;
+}
+#navBar QPushButton:hover {
+    background-color: #263850;
+    color: #FFFFFF;
+}
+#navBar QPushButton:checked {
+    background-color: #C8102E;
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+/* ---- 顶部 Header ---- */
+#headerBar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E0E0E0;
+    min-height: 56px;
+    max-height: 56px;
+}
+#headerTitle {
+    font-size: 18px;
+    font-weight: bold;
+    color: #1A2740;
+}
+#headerBalance {
+    font-size: 22px;
+    font-weight: bold;
+    color: #C8102E;
+}
+#headerAccount {
+    font-size: 12px;
+    color: #90A4AE;
+}
+
+/* ---- 内容卡片 ---- */
+QFrame#card {
+    background-color: #FFFFFF;
+    border-radius: 8px;
+    border: 1px solid #E8ECF0;
+}
+
+/* ---- 按钮 ---- */
+QPushButton {
+    background-color: #C8102E;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 24px;
+    font-weight: bold;
+    min-height: 32px;
+}
+QPushButton:hover {
+    background-color: #A50D26;
+}
+QPushButton:pressed {
+    background-color: #8C0A1F;
+}
+QPushButton#secondaryBtn {
+    background-color: #FFFFFF;
+    color: #C8102E;
+    border: 2px solid #C8102E;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: bold;
+    padding: 0 12px;
+    min-width: 56px;
+}
+QPushButton#secondaryBtn:hover {
+    background-color: #FFF0F0;
+}
+
+/* ---- 输入框 ---- */
+QLineEdit {
+    border: 1px solid #CFD8DC;
+    border-radius: 6px;
+    padding: 6px 10px;
+    background-color: #FFFFFF;
+    min-height: 32px;
+}
+QLineEdit:focus {
+    border-color: #C8102E;
+}
+
+/* ---- 表格 ---- */
+QTableView {
+    background-color: #FFFFFF;
+    alternate-background-color: #F9FAFB;
+    border: none;
+    gridline-color: #F0F0F0;
+    selection-background-color: #FDECEA;
+    selection-color: #2C3E50;
+}
+QTableView::item {
+    padding: 6px 8px;
+    border-bottom: 1px solid #F0F0F0;
+}
+QHeaderView::section {
+    background-color: #F5F7FA;
+    color: #607D8B;
+    font-weight: bold;
+    border: none;
+    border-bottom: 2px solid #E0E0E0;
+    padding: 6px 8px;
+}
+QScrollBar:vertical {
+    width: 6px;
+    background: transparent;
+}
+QScrollBar::handle:vertical {
+    background: #CFD8DC;
+    border-radius: 3px;
+    min-height: 20px;
+}
+
+/* ---- 标签 ---- */
+QLabel#bigBalance {
+    font-size: 36px;
+    font-weight: bold;
+    color: #C8102E;
+}
+QLabel#sectionTitle {
+    font-size: 15px;
+    font-weight: bold;
+    color: #1A2740;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #C8102E;
+}
+
+/* ---- 登录对话框 ---- */
+#loginDialog {
+    background-color: #FFFFFF;
+}
+#loginLogo {
+    font-size: 26px;
+    font-weight: bold;
+    color: #C8102E;
+    letter-spacing: 2px;
+}
+#loginSubtitle {
+    font-size: 12px;
+    color: #90A4AE;
+}
+
+/* ---- ComboBox ---- */
+QComboBox {
+    border: 1px solid #CFD8DC;
+    border-radius: 6px;
+    padding: 5px 10px;
+    background-color: #FFFFFF;
+    min-height: 32px;
+}
+QComboBox:focus {
+    border-color: #C8102E;
+}
+QComboBox::drop-down {
+    border: none;
+}
+
+/* ---- DateEdit ---- */
+QDateEdit {
+    border: 1px solid #CFD8DC;
+    border-radius: 6px;
+    padding: 5px 10px;
+    background-color: #FFFFFF;
+}
+QDateEdit:focus {
+    border-color: #C8102E;
+}
+
+/* ---- 日历弹窗 ---- */
+QCalendarWidget {
+    min-width: 300px;
+    background-color: #FFFFFF;
+}
+QCalendarWidget QToolButton {
+    color: #2C3E50;
+    font-size: 13px;
+    font-weight: bold;
+    background-color: #FFFFFF;
+    border: none;
+    padding: 4px 8px;
+}
+QCalendarWidget QToolButton:hover {
+    background-color: #FDECEA;
+    border-radius: 4px;
+}
+QCalendarWidget QMenu {
+    font-size: 13px;
+}
+/* 列头（日 一 二 三 四 五 六） */
+QCalendarWidget QWidget#qt_calendar_calendarview {
+    selection-background-color: #C8102E;
+    selection-color: white;
+}
+QCalendarWidget QAbstractItemView {
+    outline: none;
+    selection-background-color: #C8102E;
+    selection-color: white;
+    font-size: 13px;
+}
+/* 日期格子固定宽高，防止省略号 */
+QCalendarWidget QAbstractItemView::item {
+    min-width: 36px;
+    min-height: 28px;
+    padding: 0px;
+    text-align: center;
+}

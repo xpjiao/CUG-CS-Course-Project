@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}开户申请审核{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="section-eyebrow">银行卡开户申请审核</p>
+    <h2>待审核开户流程</h2>
+  </div>
+</section>
+
+<section class="content-grid two-col">
+  <article class="panel-card">
+    <p class="section-eyebrow">新建申请</p>
+    <h3>开户申请单</h3>
+    <form method="post" action="{{ url_for('applications_create') }}" class="form-card compact">
+      <label>申请账户号
+        <input name="account_id" placeholder="ACC_E001" required>
+      </label>
+      <label>初始化密码
+        <input name="password" type="password" placeholder="用于首次登录" required>
+      </label>
+      <label>默认收款账户
+        <select name="default_to">
+          <option value="">留空</option>
+          {% for account_id in account_ids %}
+            <option value="{{ account_id }}">{{ account_id }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>账户 owner
+        <input name="owner" placeholder="默认等于账户号">
+      </label>
+      <label>初始余额
+        <input name="initial_balance" type="number" step="0.01" value="0.00">
+      </label>
+      <button type="submit" class="primary-btn">加入待审核队列</button>
+    </form>
+  </article>
+
+  <article class="panel-card">
+    <p class="section-eyebrow">待审核队列</p>
+    <h3>当前申请</h3>
+    <div class="stack-list">
+      {% for item in pending_apps %}
+        <div class="stack-card">
+          <div>
+            <strong>{{ item['account_id'] }}</strong>
+            <p class="muted">申请时间：{{ item['created_at'] }} / 默认收款：{{ item['default_to'] or '-' }}</p>
+          </div>
+          <div class="row-actions">
+            <form method="post" action="{{ url_for('applications_approve', app_id=item['id']) }}">
+              <button type="submit" class="primary-btn">批准开户</button>
+            </form>
+            <form method="post" action="{{ url_for('applications_reject', app_id=item['id']) }}">
+              <button type="submit" class="ghost-btn">驳回</button>
+            </form>
+          </div>
+        </div>
+      {% else %}
+        <p class="muted">暂无待审核开户申请。</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="panel-card">
+  <p class="section-eyebrow">历史审核结果</p>
+  <h3>审核记录</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>账户号</th><th>状态</th><th>CLIENT_ID</th><th>审核时间</th></tr>
+    </thead>
+    <tbody>
+      {% for item in history_apps %}
+        <tr>
+          <td>{{ item['account_id'] }}</td>
+          <td>{{ item['status'] }}</td>
+          <td>{{ item.get('client_id', '-') }}</td>
+          <td>{{ item.get('reviewed_at', '-') }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="empty">暂无历史审核记录</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

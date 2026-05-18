@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>课堂练习</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            background-color: #f0f4ff;
+            padding: 36px 48px;
+            transition: background-color 0.4s;
+        }
+        h2 { color: #1a4fa0; }
+        h3 { color: #1a4fa0; margin-top: 32px; }
+
+        .section {
+            background: #fff;
+            border: 1px solid #c8d8f0;
+            border-radius: 8px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+        }
+
+        button {
+            padding: 9px 28px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            background-color: #1a4fa0;
+            color: #fff;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+        button:hover { background-color: #1440880; }
+
+        input[type="text"], select {
+            padding: 7px 10px;
+            border: 1px solid #aac0e8;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        label { margin-right: 6px; font-size: 14px; }
+        .form-row { margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+    <h2>课堂练习</h2>
+
+    <!-- ====== 题目 1 ====== -->
+    <div class="section">
+        <h3>1. 显示当前网页地址</h3>
+        <p>点击按钮后，弹出提示框显示当前页面地址，并将地址写入浏览器状态栏。</p>
+        <button onclick="showAddress()">显示页面地址</button>
+    </div>
+
+    <!-- ====== 题目 2 ====== -->
+    <div class="section">
+        <h3>2. 学生姓名查询表单</h3>
+
+        <!-- 表单本身，不含提交按钮 -->
+        <form id="queryForm" action="homework2.html" method="get">
+            <div class="form-row">
+                <label for="stuName">学生姓名：</label>
+                <input type="text" id="stuName" name="stuName" placeholder="请输入姓名">
+            </div>
+            <div class="form-row">
+                <label for="stuClass">所在班级：</label>
+                <input type="text" id="stuClass" name="stuClass" placeholder="请输入班级">
+            </div>
+        </form>
+
+        <!-- 提交按钮在表单外，通过 form 属性关联表单，点击后触发真正的 GET 提交 -->
+        <button type="submit" form="queryForm">提交查询</button>
+        <!-- 页面加载时若网址含参数，自动读取并显示 -->
+        <div id="query-result" style="margin-top:14px; padding:10px 16px; background:#f0f6ff;
+             border:1px solid #b0c8f0; border-radius:6px; font-size:15px;
+             color:#1a4fa0; display:none;"></div>
+    </div>
+
+    <!-- ====== 题目 3 ====== -->
+    <div class="section">
+        <h3>3. 更改背景颜色与标题栏文本</h3>
+        <p>点击下方按钮，页面背景颜色和浏览器标题栏文字将随之改变。</p>
+        <button onclick="changeStyle()">更改背景 &amp; 标题</button>
+        <div id="title-display" style="margin-top:12px; font-size:14px; color:#555;">
+            当前标题：<span id="title-text" style="font-weight:bold; color:#1a4fa0;">课堂练习</span>
+        </div>
+    </div>
+
+    <script>
+        // --- 题目 1 ---
+        function showAddress() {
+            var url = window.location.href;
+            alert('当前页面地址：\n' + url);
+            window.status = url;
+        }
+
+        // --- 题目 2 ---
+        // 页面加载时检查网址参数，有参数则显示提交结果
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var name = params.get('stuName') || '';
+            var cls  = params.get('stuClass') || '';
+            if (name || cls) {
+                var result = document.getElementById('query-result');
+                result.style.display = 'block';
+                result.textContent   = '查询提交成功！姓名：' + (name || '（未填）') +
+                                       '，班级：' + (cls || '（未填）');
+            }
+        })();
+
+        // --- 题目 3 ---
+        var colors = ['#fde8e8', '#e8fde8', '#e8e8fd', '#fdf5e8', '#f0f4ff'];
+        var titles = ['页面主题：红色', '页面主题：绿色', '页面主题：蓝色', '页面主题：橙色', '页面主题：默认'];
+        var idx = 0;
+
+        function changeStyle() {
+            idx = (idx + 1) % colors.length;
+            document.body.style.backgroundColor = colors[idx];
+            document.title = titles[idx];
+            // 同步更新页面内可见的标题文字
+            document.getElementById('title-text').textContent = titles[idx];
+        }
+    </script>
+
+</body>
+</html>

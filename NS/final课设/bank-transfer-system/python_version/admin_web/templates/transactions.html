@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}交易记录审计{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="section-eyebrow">交易记录审计</p>
+    <h2>最近 60 笔交易</h2>
+  </div>
+</section>
+
+<section class="panel-card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>时间</th>
+        <th>类型</th>
+        <th>账户号</th>
+        <th>客户端</th>
+        <th>对方账户</th>
+        <th>金额</th>
+        <th>余额后</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row['ts'] }}</td>
+          <td>{{ row['type'] }}</td>
+          <td>{{ row['account_id'] }}</td>
+          <td>{{ row['client_id'] }}</td>
+          <td>{{ row['peer'] }}</td>
+          <td>{{ '%.2f'|format(row['amount']) }}</td>
+          <td>{{ '%.2f'|format(row['balance_after']) }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="empty">暂无交易数据</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}系统操作日志{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="section-eyebrow">系统操作日志</p>
+    <h2>管理员后台动作记录</h2>
+  </div>
+</section>
+
+<section class="panel-card">
+  <table class="data-table">
+    <thead>
+      <tr><th>时间</th><th>管理员</th><th>动作</th><th>状态</th><th>详情</th></tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row['time'] }}</td>
+          <td>{{ row['operator'] }}</td>
+          <td>{{ row['action'] }}</td>
+          <td>{{ row['status'] }}</td>
+          <td>{{ row['detail'] }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">暂无系统日志</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

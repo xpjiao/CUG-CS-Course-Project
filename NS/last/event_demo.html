@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>课堂练习 - 事件处理</title>
+    <style>
+        body {
+            font-family: "Microsoft YaHei", sans-serif;
+            padding: 30px;
+            background: #f0f4ff;
+        }
+
+        h2 { color: #1a4fa0; margin-top: 0; }
+        h3 { color: #1a4fa0; }
+
+        /* ---- 题目1：按钮区 ---- */
+        .btn-section {
+            background: #fff;
+            border: 1px solid #c8d8f0;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 30px;
+        }
+
+        .btn-section button {
+            margin: 6px;
+            padding: 10px 24px;
+            font-size: 14px;
+            border: 2px solid #1a4fa0;
+            border-radius: 6px;
+            background: #eef4ff;
+            cursor: pointer;
+        }
+
+        .btn-section button:focus {
+            outline: 3px solid #f90;
+        }
+
+        #event-display {
+            margin-top: 14px;
+            padding: 10px 16px;
+            background: #f0f6ff;
+            border: 1px solid #b0c8f0;
+            border-radius: 6px;
+            font-size: 15px;
+            color: #1a4fa0;
+            min-height: 24px;
+            font-weight: bold;
+        }
+
+        /* ---- 题目2：坦克区 ---- */
+        .tank-section {
+            background: #fff;
+            border: 1px solid #c8d8f0;
+            border-radius: 8px;
+            padding: 20px 24px;
+        }
+
+        #tank-area {
+            width: 580px;
+            height: 360px;
+            background: #c8dba0;
+            border: 2px solid #6a9a20;
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            outline: none;
+        }
+
+        #tank-area:focus {
+            border-color: #1a4fa0;
+            box-shadow: 0 0 0 3px rgba(26, 79, 160, 0.3);
+        }
+
+        #tank {
+            position: absolute;
+            width: 52px;
+            height: 52px;
+            /* CSS transition 让旋转和移动更平滑 */
+            transition: transform 0.12s, top 0.05s, left 0.05s;
+        }
+
+        .hint  { margin-top: 10px; font-size: 13px; color: #666; }
+        #key-status { margin-top: 6px; font-size: 14px; font-weight: bold;
+                      color: #1a4fa0; height: 22px; }
+    </style>
+</head>
+<body>
+    <h2>课堂练习</h2>
+
+    <!-- ======================== 题目1 ======================== -->
+    <div class="btn-section">
+        <h3>1. 按钮鼠标与键盘事件</h3>
+        <p style="font-size:13px;color:#555;margin:0 0 12px;">
+            对按钮进行各种鼠标动作和键盘操作，下方提示框实时显示事件类型。
+        </p>
+
+        <!-- 按钮 A -->
+        <button
+            onmouseover = "showEvent('鼠标动作类型：mouseover（鼠标悬停）')"
+            onmouseout  = "showEvent('鼠标动作类型：mouseout（鼠标移出）')"
+            onmousedown = "showEvent('鼠标动作类型：mousedown（鼠标按下）')"
+            onmouseup   = "showEvent('鼠标动作类型：mouseup（鼠标释放）')"
+            onclick     = "showEvent('鼠标动作类型：click（鼠标单击）')"
+            onkeydown   = "showEvent('键盘操作类型：keydown（键盘按下）  按键：' + event.key)"
+            onkeyup     = "showEvent('键盘操作类型：keyup（键盘释放）  按键：' + event.key)">
+            按钮 A
+        </button>
+
+        <!-- 按钮 B -->
+        <button
+            onmouseover = "showEvent('鼠标动作类型：mouseover（鼠标悬停）')"
+            onmouseout  = "showEvent('鼠标动作类型：mouseout（鼠标移出）')"
+            onmousedown = "showEvent('鼠标动作类型：mousedown（鼠标按下）')"
+            onmouseup   = "showEvent('鼠标动作类型：mouseup（鼠标释放）')"
+            onclick     = "showEvent('鼠标动作类型：click（鼠标单击）')"
+            onkeydown   = "showEvent('键盘操作类型：keydown（键盘按下）  按键：' + event.key)"
+            onkeyup     = "showEvent('键盘操作类型：keyup（键盘释放）  按键：' + event.key)">
+            按钮 B
+        </button>
+
+        <!-- 按钮 C -->
+        <button
+            onmouseover = "showEvent('鼠标动作类型：mouseover（鼠标悬停）')"
+            onmouseout  = "showEvent('鼠标动作类型：mouseout（鼠标移出）')"
+            onmousedown = "showEvent('鼠标动作类型：mousedown（鼠标按下）')"
+            onmouseup   = "showEvent('鼠标动作类型：mouseup（鼠标释放）')"
+            onclick     = "showEvent('鼠标动作类型：click（鼠标单击）')"
+            onkeydown   = "showEvent('键盘操作类型：keydown（键盘按下）  按键：' + event.key)"
+            onkeyup     = "showEvent('键盘操作类型：keyup（键盘释放）  按键：' + event.key)">
+            按钮 C
+        </button>
+
+        <!-- 提示框：显示当前事件类型 -->
+        <div id="event-display">（在上方按钮上移动鼠标或按键，此处显示事件类型）</div>
+    </div>
+
+    <!-- ======================== 题目2 ======================== -->
+    <div class="tank-section">
+        <h3>2. 坦克移动（WASD 键盘控制方向 + 同步旋转图片）</h3>
+
+        <!-- 坦克地图区，tabindex="0" 使 div 可获得键盘焦点 -->
+        <div id="tank-area" tabindex="0">
+
+            <!-- 坦克使用内联 SVG 绘制（俯视图：炮管朝上为 0°） -->
+            <svg id="tank" viewBox="0 0 52 52" xmlns="http://www.w3.org/2000/svg">
+                <!-- 炮管（朝上） -->
+                <rect x="23" y="1" width="6" height="17" rx="2" fill="#2d5a0e"/>
+                <!-- 炮塔 -->
+                <circle cx="26" cy="28" r="10" fill="#3d7a1e"/>
+                <!-- 车体 -->
+                <rect x="9" y="20" width="34" height="24" rx="4" fill="#4a8a25"/>
+                <!-- 左履带 -->
+                <rect x="4" y="18" width="7" height="28" rx="3" fill="#2a4a10"/>
+                <!-- 右履带 -->
+                <rect x="41" y="18" width="7" height="28" rx="3" fill="#2a4a10"/>
+            </svg>
+
+        </div>
+
+        <div class="hint">
+            ① 先点击上方绿色地图区域（使其获得键盘焦点，边框变蓝）<br>
+            ② 再按 <b>W / A / S / D</b> 控制坦克行驶，炮管方向同步旋转
+        </div>
+        <div id="key-status"></div>
+    </div>
+
+    <script>
+        /* ============================================================
+           题目2 — 坦克键盘控制
+           ============================================================ */
+        const tankArea  = document.getElementById('tank-area');
+        const tank      = document.getElementById('tank');
+        const keyStatus = document.getElementById('key-status');
+
+        // 初始位置：居中
+        let posX = (tankArea.offsetWidth  - 52) / 2;
+        let posY = (tankArea.offsetHeight - 52) / 2;
+        let rotation = 0;           // 当前旋转角度（度）
+        const STEP   = 10;          // 每次移动像素数
+
+        // 方向 → 旋转角度映射
+        const DIR = { w: 0, s: 180, a: 270, d: 90 };
+        const LABEL = {
+            w: '▲ 向上行驶（W）',
+            s: '▼ 向下行驶（S）',
+            a: '◀ 向左行驶（A）',
+            d: '▶ 向右行驶（D）'
+        };
+
+        // 将坦克渲染到当前位置与角度
+        function render() {
+            tank.style.left      = posX + 'px';
+            tank.style.top       = posY + 'px';
+            tank.style.transform = 'rotate(' + rotation + 'deg)';
+        }
+
+        render(); // 初始化渲染
+
+        tankArea.addEventListener('keydown', function (e) {
+            const key = e.key.toLowerCase();
+            if (!DIR.hasOwnProperty(key)) return;   // 只响应 WASD
+
+            e.preventDefault();     // 防止 W/S 滚动页面
+
+            rotation = DIR[key];    // 更新旋转角
+
+            // 边界限制：坦克不超出地图
+            const maxX = tankArea.clientWidth  - 52;
+            const maxY = tankArea.clientHeight - 52;
+
+            if (key === 'w') posY = Math.max(0,    posY - STEP);
+            if (key === 's') posY = Math.min(maxY, posY + STEP);
+            if (key === 'a') posX = Math.max(0,    posX - STEP);
+            if (key === 'd') posX = Math.min(maxX, posX + STEP);
+
+            keyStatus.textContent = LABEL[key];
+            render();
+        });
+    </script>
+</body>
+</html>
