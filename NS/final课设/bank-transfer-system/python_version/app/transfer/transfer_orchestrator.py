@@ -81,7 +81,6 @@ class TransferOrchestrator:
                 txn_result=core_result.txn_result,
                 summary=core_result.summary,
                 detail=core_result.detail,
-                crypto_detail=core_result.crypto_detail,
             )
         except Exception as e:
             result = TransferResult(

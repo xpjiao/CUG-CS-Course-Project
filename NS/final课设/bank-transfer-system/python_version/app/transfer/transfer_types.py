@@ -36,8 +36,3 @@ class TransferResult:
     txn_result:  int   = 0
     summary:     str   = ""
     detail:      str   = ""
-    crypto_detail: dict = None
-
-    def __post_init__(self):
-        if self.crypto_detail is None:
-            self.crypto_detail = {}

@@ -83,11 +83,6 @@ class TransferResult:
     txn_result:  int   = 0
     summary:     str   = ""
     detail:      str   = ""
-    crypto_detail: dict = None  # 明文/密文/签名/Kcv 展示用
-
-    def __post_init__(self):
-        if self.crypto_detail is None:
-            self.crypto_detail = {}
 
 
 # 进程级缓存（与 C++ 全局变量对应）
@@ -281,20 +276,7 @@ def _build_v_req(cfg: SysConfig, client_id: str, service_id: str,
         total_length=total_len,
         integrity_tag=b'\x00' * 16,
     )
-    _crypto = {
-        "tp_bytes":     tp_bytes,
-        "biz_cipher":   biz_cipher,
-        "auth_cipher":  auth_cipher,
-        "rsa_sig":      rsa_sig,
-        "nonce_c5":     nonce_c5,
-        "txn_id":       txn_id,
-        "ts_5":         ts_5,
-        "from_account": from_account,
-        "to_account":   to_account,
-        "amount":       amount,
-        "purpose":      purpose,
-    }
-    return hdr.pack() + body, _crypto
+    return hdr.pack() + body, auth_cipher, biz_cipher
 
 
 def _parse_v_rep(data: bytes, kcv: bytes) -> int:
@@ -461,15 +443,15 @@ def run_transfer(
     skc_path = os.path.join(cfg.resolve_path(cfg.skc_dir), f"{client_id}.pem")
 
     try:
-        pkt, _crypto = _build_v_req(cfg, client_id, SERVICE_ID,
-                           kcv, session_id, ticket_v,
-                           from_account, to_account, amount, purpose, pay_password,
-                           skc_path, seq_no)
-        _crypto["kcv"] = kcv
+        pkt, auth_cipher, biz_cipher = _build_v_req(
+            cfg, client_id, SERVICE_ID,
+            kcv, session_id, ticket_v,
+            from_account, to_account, amount, purpose, pay_password,
+            skc_path, seq_no)
         _trace(trace_fn, f"[V] 发送转账请求 → {v_node.ip}:{v_node.port}")
         _trace(trace_fn, f"[V] 明文: {from_account} → {to_account}  金额: {amount}")
-        _trace(trace_fn, f"[V] E_Kcv[Authenticator] = {base64.b64encode(_crypto['auth_cipher']).decode()}")
-        _trace(trace_fn, f"[V] E_Kcv[TransferData]  = {base64.b64encode(_crypto['biz_cipher']).decode()}")
+        _trace(trace_fn, f"[V] E_Kcv[Authenticator] = {base64.b64encode(auth_cipher).decode()}")
+        _trace(trace_fn, f"[V] E_Kcv[TransferData]  = {base64.b64encode(biz_cipher).decode()}")
         resp = _send_recv(v_node, pkt)
         _trace(trace_fn, f"[V] 收到响应 {len(resp)} B")
         try:
@@ -485,7 +467,6 @@ def run_transfer(
             result.success  = True
             result.summary  = "转账成功"
             result.detail   = f"{from_account} → {to_account} 金额 {amount} 处理完成"
-            result.crypto_detail = _crypto
             _trace(trace_fn, "[V] ✓ 转账成功")
         else:
             result.txn_result = txn_result

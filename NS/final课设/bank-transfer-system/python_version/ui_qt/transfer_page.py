@@ -3,9 +3,7 @@ ui_qt/transfer_page.py — 转账页（含三阶段进度条 + Kerberos 协议�
 对应 C++ ui_qt/TransferPage.cpp
 """
 from __future__ import annotations
-import base64
 import json
-import struct
 import sys, os
 from pathlib import Path
 from typing import Optional
@@ -250,20 +248,61 @@ class TransferPage(QWidget):
         log_layout.addWidget(self._log_edit)
         layout.addWidget(log_box)
 
-        # 转账安全详情面板（明文 + 密文）
-        detail_box = QGroupBox("转账安全详情（明文 / 密文）")
-        detail_layout = QVBoxLayout(detail_box)
-        self._crypto_edit = QTextEdit()
-        self._crypto_edit.setReadOnly(True)
-        self._crypto_edit.setMinimumHeight(180)
-        self._crypto_edit.setPlaceholderText("转账成功后自动显示安全详情...")
-        self._crypto_edit.setStyleSheet("""
-            QTextEdit { background: #0f172a; color: #e2e8f0;
-                        font-family: Consolas, monospace; font-size: 12px;
-                        border: 1px solid #1e3a5f; }
+        # 加密数据展示面板
+        crypto_box = QGroupBox("本次转账加密数据")
+        crypto_box.setStyleSheet("QGroupBox { font-size: 15px; font-weight: bold; }")
+        crypto_outer = QHBoxLayout(crypto_box)
+        crypto_outer.setSpacing(12)
+
+        # 左：明文
+        plain_col = QVBoxLayout()
+        plain_title = QLabel("明  文")
+        plain_title.setStyleSheet(
+            "font-size: 17px; font-weight: bold; color: #1e40af; padding-bottom: 2px;"
+        )
+        self._plain_edit = QTextEdit()
+        self._plain_edit.setReadOnly(True)
+        self._plain_edit.setMinimumHeight(120)
+        self._plain_edit.setStyleSheet("""
+            QTextEdit {
+                background: #eff6ff;
+                color: #0f172a;
+                border: 1px solid #93c5fd;
+                border-radius: 4px;
+                font-size: 18px;
+                font-family: Microsoft YaHei, sans-serif;
+                padding: 6px;
+            }
         """)
-        detail_layout.addWidget(self._crypto_edit)
-        layout.addWidget(detail_box)
+        plain_col.addWidget(plain_title)
+        plain_col.addWidget(self._plain_edit)
+        crypto_outer.addLayout(plain_col)
+
+        # 右：密文
+        cipher_col = QVBoxLayout()
+        cipher_title = QLabel("密  文")
+        cipher_title.setStyleSheet(
+            "font-size: 17px; font-weight: bold; color: #7c3aed; padding-bottom: 2px;"
+        )
+        self._cipher_edit = QTextEdit()
+        self._cipher_edit.setReadOnly(True)
+        self._cipher_edit.setMinimumHeight(120)
+        self._cipher_edit.setStyleSheet("""
+            QTextEdit {
+                background: #1e1b4b;
+                color: #c4b5fd;
+                border: 1px solid #7c3aed;
+                border-radius: 4px;
+                font-size: 14px;
+                font-family: Consolas, monospace;
+                padding: 6px;
+            }
+        """)
+        cipher_col.addWidget(cipher_title)
+        cipher_col.addWidget(self._cipher_edit)
+        crypto_outer.addLayout(cipher_col)
+
+        layout.addWidget(crypto_box)
 
         # 按钮行
         btn_layout = QHBoxLayout()
@@ -380,9 +419,28 @@ class TransferPage(QWidget):
         self._log(f"  {msg}")
         self.transferStateChanged.emit(state, msg)
 
+        # 提取密文并填入密文区
+        if "E_Kcv[Authenticator]" in msg and "=" in msg:
+            val = msg.split("=", 1)[1].strip()
+            self._cipher_edit.append(f"认证令牌 (E_Kcv[Authenticator]):")
+            self._cipher_edit.append(val)
+            self._cipher_edit.append("")
+        elif "E_Kcv[TransferData]" in msg and "=" in msg:
+            val = msg.split("=", 1)[1].strip()
+            self._cipher_edit.append(f"转账数据 (E_Kcv[TransferData]):")
+            self._cipher_edit.append(val)
+            self._cipher_edit.append("")
+        elif "E_Kcv[返回结果]" in msg and "=" in msg:
+            val = msg.split("=", 1)[1].strip()
+            self._cipher_edit.append(f"返回结果 (E_Kcv[Result]):")
+            self._cipher_edit.append(val)
+
     def _on_finished(self, result: TransferResult):
         """转账完成回调"""
         self._btn_transfer.setEnabled(True)
+        # 在明文区追加转账结果（对应右侧 E_Kcv[返回结果] 解密后的含义）
+        result_text = "✓ 转账成功" if result.success else f"✗ {result.summary}"
+        self._plain_edit.append(f"\n转账结果：{result_text}")
         if result.success:
             self._progress_bar.setValue(4)
             self._progress_label.setText("✓  转账成功")
@@ -391,51 +449,11 @@ class TransferPage(QWidget):
             self._log(f"    {result.detail}")
             self.transferStateChanged.emit(TransferState.COMPLETED, result.summary)
             self.transferCompleted.emit()
-            # 填充安全详情面板
-            self._show_crypto_detail(result.crypto_detail)
         else:
             self._progress_label.setText(f"✗  {result.summary}")
             self._log(f"\n[✗] {result.summary}: {result.detail}")
             self.transferStateChanged.emit(TransferState.FAILED, result.summary)
             QMessageBox.warning(self, "转账失败", result.summary + "\n" + result.detail)
-
-    def _show_crypto_detail(self, cd: dict):
-        """展示转账明文、Kcv、密文、RSA 签名"""
-        if not cd:
-            return
-        import datetime
-        ts = cd.get("ts_5", 0)
-        dt_str = datetime.datetime.fromtimestamp(ts / 1000).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3] if ts else "未知"
-        nonce = cd.get("nonce_c5", 0)
-        kcv_hex = cd.get("kcv", b"").hex() if isinstance(cd.get("kcv"), bytes) else ""
-        biz_b64 = base64.b64encode(cd.get("biz_cipher", b"")).decode() if cd.get("biz_cipher") else ""
-        sig_b64 = base64.b64encode(cd.get("rsa_sig", b"")).decode() if cd.get("rsa_sig") else "(未使用 RSA 私鑰)"
-        lines = [
-            "=" * 60,
-            "《转账明文 TransferPlain》",
-            f"  发送方：  {cd.get('from_account', '')}",
-            f"  收款方：  {cd.get('to_account', '')}",
-            f"  金    额：  ￥ {cd.get('amount', '')}",
-            f"  备    注：  {cd.get('purpose', '')}",
-            f"  时    间：  {dt_str}",
-            f"  Nonce：   0x{nonce:016x}",
-            f"  交易ID：  {cd.get('txn_id', '')}",
-            "",
-            "《会话密鑰 Kcv（DES-CBC〈8字节）》",
-            f"  {kcv_hex}",
-            "",
-            "《密文 E_Kcv[TransferPlain + RSA_Sig]（Base64）》",
-            f"  {biz_b64[:64]}",
-            f"  {biz_b64[64:128]}" if len(biz_b64) > 64 else "",
-            f"  ...（共 {len(biz_b64)} 字符）" if len(biz_b64) > 128 else "",
-            "",
-            "《RSA 数字签名（Base64）》",
-            f"  {sig_b64[:64]}",
-            f"  {sig_b64[64:128]}" if len(sig_b64) > 64 else "",
-            f"  ...（共 {len(sig_b64)} 字符）" if len(sig_b64) > 128 else "",
-            "=" * 60,
-        ]
-        self._crypto_edit.setPlainText("\n".join(lines))
 
     def _on_transfer(self):
         to_account = self._to_edit.text().strip()
@@ -484,6 +502,17 @@ class TransferPage(QWidget):
         self._progress_label.setText("准备中...")
         self._set_step(-1)
         self._log(f"[>] 发起转账：{self._session.account_id} → {to_account}  ¥{amount}")
+
+        # 清空并预填明文区
+        self._plain_edit.clear()
+        self._cipher_edit.clear()
+        _disp_purpose = purpose if purpose and purpose != "转账" else "(无)"
+        self._plain_edit.setPlainText(
+            f"发款账号：{self._session.account_id}\n"
+            f"收款账号：{to_account}\n"
+            f"金    额：¥{amount}\n"
+            f"备    注：{_disp_purpose}"
+        )
 
         req = TransferRequest(
             config_path=self._session.config_path,
